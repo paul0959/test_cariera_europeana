@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Carieră Europeană</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel pentru JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome pentru iconițe -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <!-- html2canvas și html2pdf pentru exporturi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Baza de date cu întrebări (Model RIASEC: Realistic, Investigativ, Artistic, Social, Antreprenorial, Convențional)
+        const questions = [
+            {
+                text: "Care dintre următoarele activități ți se pare cea mai atrăgătoare?",
+                options: [
+                    { text: "Să construiesc, să asamblez sau să repar echipamente/tehnologii.", type: "R" },
+                    { text: "Să fac cercetare, experimente sau să analizez date complexe.", type: "I" },
+                    { text: "Să creez artă, design, muzică sau să scriu povești.", type: "A" },
+                    { text: "Să lucrez cu oamenii, să predau, să consiliez sau să ajut.", type: "S" },
+                    { text: "Să conduc proiecte, să negociez și să iau decizii de business.", type: "E" },
+                    { text: "Să organizez documente, să lucrez cu cifre și să respect proceduri clare.", type: "C" }
+                ]
+            },
+            {
+                text: "Dacă ai participa la un proiect european, ce rol ai alege?",
+                options: [
+                    { text: "Inginerul tehnic care implementează soluția practică.", type: "R" },
+                    { text: "Cercetătorul care investighează și găsește inovația.", type: "I" },
+                    { text: "Designerul care gândește conceptul vizual și creativ.", type: "A" },
+                    { text: "Facilitatorul care asigură comunicarea și integrarea echipei.", type: "S" },
+                    { text: "Managerul care prezintă proiectul și atrage fonduri.", type: "E" },
+                    { text: "Administratorul care gestionează bugetul și logistica.", type: "C" }
+                ]
+            },
+            {
+                text: "Cum preferi să îți rezolvi problemele?",
+                options: [
+                    { text: "Folosind unelte și abordări practice, manuale.", type: "R" },
+                    { text: "Studiind cauza profundă și aplicând logica științifică.", type: "I" },
+                    { text: "Căutând soluții neconvenționale, originale, 'out of the box'.", type: "A" },
+                    { text: "Discutând cu alții și găsind un consens de grup.", type: "S" },
+                    { text: "Preluând inițiativa și convingându-i pe alții de soluția mea.", type: "E" },
+                    { text: "Aplicând reguli stricte și proceduri verificate anterior.", type: "C" }
+                ]
+            },
+            {
+                text: "Ce fel de mediu de lucru te atrage cel mai mult?",
+                options: [
+                    { text: "În aer liber sau într-un laborator tehnic modern.", type: "R" },
+                    { text: "Într-un institut de cercetare sau mediu academic tăcut.", type: "I" },
+                    { text: "Într-un studio liber, fără un program rigid.", type: "A" },
+                    { text: "Într-o școală, spital sau ONG, înconjurat de mulți oameni.", type: "S" },
+                    { text: "Într-o corporație de top, cu un mediu dinamic și competitiv.", type: "E" },
+                    { text: "Într-un birou bine structurat, cu program stabil și sarcini clare.", type: "C" }
+                ]
+            },
+            {
+                text: "Care dintre următoarele materii școlare îți place cel mai mult?",
+                options: [
+                    { text: "Fizică / Informatică aplicată / Tehnologie", type: "R" },
+                    { text: "Matematică / Biologie / Chimie", type: "I" },
+                    { text: "Desen / Literatură / Muzică", type: "A" },
+                    { text: "Psihologie / Sociologie / Limbi străine", type: "S" },
+                    { text: "Economie / Educație antreprenorială / Dezbateri", type: "E" },
+                    { text: "Contabilitate / Matematică (partea de calcul) / TIC", type: "C" }
+                ]
+            },
+            {
+                text: "Ce admiri cel mai mult la o persoană de succes?",
+                options: [
+                    { text: "Abilitățile lor tehnice și lucrurile palpabile pe care le-au construit.", type: "R" },
+                    { text: "Inteligența și descoperirile științifice pe care le-au făcut.", type: "I" },
+                    { text: "Talentul, originalitatea și emoția pe care o transmit.", type: "A" },
+                    { text: "Impactul lor pozitiv asupra societății și bunătatea lor.", type: "S" },
+                    { text: "Puterea de convingere, influența și succesul financiar.", type: "E" },
+                    { text: "Disciplina, precizia și capacitatea de organizare.", type: "C" }
+                ]
+            },
+            {
+                text: "Ce ai prefera să citești în timpul liber?",
+                options: [
+                    { text: "Un manual de utilizare sau un articol despre noi tehnologii.", type: "R" },
+                    { text: "Un documentar științific sau un mister greu de rezolvat.", type: "I" },
+                    { text: "Poezie, un roman captivant sau o revistă de artă.", type: "A" },
+                    { text: "O carte despre dezvoltare personală sau relații umane.", type: "S" },
+                    { text: "O biografie a unui antreprenor celebru sau despre investiții.", type: "E" },
+                    { text: "Articole despre eficiență, organizare și reguli administrative.", type: "C" }
+                ]
+            },
+            {
+                text: "Cum ai descrie stilul tău de învățare?",
+                options: [
+                    { text: "Învăț cel mai bine făcând efectiv, prin practică.", type: "R" },
+                    { text: "Învăț citind, analizând și înțelegând teoriile.", type: "I" },
+                    { text: "Învăț explorând liber și exprimându-mă creativ.", type: "A" },
+                    { text: "Învăț lucrând în echipă și discutând cu colegii.", type: "S" },
+                    { text: "Învăț implicându-mă în proiecte și coordonând activități.", type: "E" },
+                    { text: "Învăț notând totul structurat, folosind tabele și liste.", type: "C" }
+                ]
+            },
+            {
+                text: "Când lucrezi la un proiect de echipă, de obicei tu ești cel care...",
+                options: [
+                    { text: "Construiește macheta sau rezolvă partea tehnică și fizică.", type: "R" },
+                    { text: "Face cercetarea și adună datele științifice necesare.", type: "I" },
+                    { text: "Realizează designul, prezentarea vizuală și vine cu idei noi.", type: "A" },
+                    { text: "Se asigură că toată lumea colaborează bine și este ascultată.", type: "S" },
+                    { text: "Preia rolul de lider, împarte sarcinile și ia deciziile finale.", type: "E" },
+                    { text: "Ține evidența termenelor limită și redactează documentul final.", type: "C" }
+                ]
+            },
+            {
+                text: "Dacă ai avea un buget nelimitat pentru a deschide o afacere, aceasta ar fi...",
+                options: [
+                    { text: "O fermă modernă, un atelier auto sau o firmă de construcții.", type: "R" },
+                    { text: "Un laborator de inovație tehnologică sau cercetare medicală.", type: "I" },
+                    { text: "O galerie de artă, o casă de producție video sau un studio de modă.", type: "A" },
+                    { text: "O școală inovatoare, un ONG sau un centru de consiliere.", type: "S" },
+                    { text: "O firmă de consultanță de afaceri, un startup tech sau o agenție imobiliară.", type: "E" },
+                    { text: "O firmă de contabilitate, un birou de audit sau servicii de arhivare a datelor.", type: "C" }
+                ]
+            },
+            {
+                text: "Cum îți place să petreci o zi liberă?",
+                options: [
+                    { text: "Făcând drumeții, reparând ceva prin casă sau meșterind.", type: "R" },
+                    { text: "Rezolvând puzzle-uri complicate, citind sau programând.", type: "I" },
+                    { text: "Mergând la teatru, pictând, scriind sau ascultând muzică.", type: "A" },
+                    { text: "Ieșind în oraș cu un grup mare de prieteni sau făcând voluntariat.", type: "S" },
+                    { text: "Participând la evenimente de networking sau planificând investiții.", type: "E" },
+                    { text: "Organizându-mi spațiul, planificându-mi bugetul sau făcând ordine în fișiere.", type: "C" }
+                ]
+            },
+            {
+                text: "Ce calitate valorizezi cel mai mult la tine?",
+                options: [
+                    { text: "Îndemânarea practică și rezistența fizică.", type: "R" },
+                    { text: "Gândirea critică și capacitatea de a înțelege concepte abstracte.", type: "I" },
+                    { text: "Imaginația, sensibilitatea și talentul artistic.", type: "A" },
+                    { text: "Empatia, răbdarea și generozitatea.", type: "S" },
+                    { text: "Ambiția, curajul și capacitatea de a influența deciziile altora.", type: "E" },
+                    { text: "Punctualitatea, precizia și responsabilitatea.", type: "C" }
+                ]
+            },
+            {
+                text: "Care dintre aceste documentare ți-ar atrage atenția?",
+                options: [
+                    { text: "„Cum se fabrică: Secretele megastructurilor și ale mașinăriilor.”", type: "R" },
+                    { text: "„Misterele universului: De la fizica cuantică la explorarea spațiului.”", type: "I" },
+                    { text: "„Viața și opera celor mai mari artiști și cineaști ai secolului.”", type: "A" },
+                    { text: "„Psihologia umană: Cum putem construi comunități mai fericite.”", type: "S" },
+                    { text: "„Imperiul financiar: Cum au construit miliardarii lumii afacerile lor.”", type: "E" },
+                    { text: "„Istoria economiei: Sistemele bancare și organizarea datelor globale.”", type: "C" }
+                ]
+            },
+            {
+                text: "Cum reacționezi de obicei în fața unei situații de criză?",
+                options: [
+                    { text: "Trec la acțiune pentru a repara fizic problema sau a asigura siguranța.", type: "R" },
+                    { text: "Fac un pas în spate, analizez logic cauzele și caut cea mai rațională soluție.", type: "I" },
+                    { text: "Încerc să găsesc o perspectivă complet nouă sau o abordare creativă.", type: "A" },
+                    { text: "Îi calmez pe cei din jur și mă asigur că nimeni nu este rănit emoțional.", type: "S" },
+                    { text: "Preiau comanda, dau instrucțiuni clare celorlalți și coordonez eforturile.", type: "E" },
+                    { text: "Verific procedurile de urgență și aplic imediat protocolul standard.", type: "C" }
+                ]
+            },
+            {
+                text: "Dacă ar trebui să scrii o carte, despre ce ar fi?",
+                options: [
+                    { text: "Un ghid practic pas-cu-pas despre cum să construiești sau să repari lucruri.", type: "R" },
+                    { text: "O carte științifică despre teorii complexe, cosmos sau biologie.", type: "I" },
+                    { text: "Un roman de ficțiune cu o poveste emoționantă și personaje fascinante.", type: "A" },
+                    { text: "O carte despre inteligența emoțională și dezvoltarea relațiilor interumane.", type: "S" },
+                    { text: "Un manual despre leadership, strategii de marketing și succes în carieră.", type: "E" },
+                    { text: "Un ghid detaliat despre organizarea finanțelor personale și eficiență.", type: "C" }
+                ]
+            },
+            {
+                text: "Ce tip de aplicații folosești cel mai des pe telefon?",
+                options: [
+                    { text: "Aplicații de navigație, proiecte DIY (Do It Yourself) sau măsurători tehnice.", type: "R" },
+                    { text: "Aplicații de știri științifice, enciclopedii, astronomie sau logică.", type: "I" },
+                    { text: "Aplicații de editare foto/video, muzică, ilustrații sau design.", type: "A" },
+                    { text: "Rețele de socializare pentru a ține legătura cu prietenii și comunitatea.", type: "S" },
+                    { text: "Aplicații de bursă, afaceri sau managementul activităților de echipă.", type: "E" },
+                    { text: "Calendare complexe, tabele, to-do lists și aplicații bancare.", type: "C" }
+                ]
+            },
+            {
+                text: "Într-o conversație de grup, tu ești de obicei persoana care...",
+                options: [
+                    { text: "Vorbește despre subiecte practice: sport, mașini, gadget-uri, construcții.", type: "R" },
+                    { text: "Aduce în discuție fapte interesante, statistici sau teorii complexe.", type: "I" },
+                    { text: "Spune povești captivante, face glume sau discută despre artă și filme.", type: "A" },
+                    { text: "Ascultă activ problemele celorlalți și oferă susținere morală.", type: "S" },
+                    { text: "Domină conversația, propune planuri și îi convinge pe ceilalți să participe.", type: "E" },
+                    { text: "Ține minte detaliile exacte (date, locuri) și corectează politicos informațiile.", type: "C" }
+                ]
+            },
+            {
+                text: "Cum arată spațiul tău ideal de lucru?",
+                options: [
+                    { text: "Plin de unelte, echipamente, materiale și utilaje, preferabil în aer liber.", type: "R" },
+                    { text: "Liniștit, plin de cărți, instrumente de măsurare și computere performante.", type: "I" },
+                    { text: "Foarte personalizat, cu artă pe pereți, instrumente muzicale sau culori vibrante.", type: "A" },
+                    { text: "Cald și primitor, cu scaune confortabile pentru a primi și asculta oameni.", type: "S" },
+                    { text: "Impresionant, un birou mare cu o priveliște bună, care inspiră autoritate.", type: "E" },
+                    { text: "Foarte ordonat, cu dosare bine clasate, etichete și un birou perfect curat.", type: "C" }
+                ]
+            },
+            {
+                text: "Ce te motivează cel mai mult să muncești din greu?",
+                options: [
+                    { text: "Satisfacția de a vedea un produs fizic, palpabil, realizat cu mâinile mele.", type: "R" },
+                    { text: "Dorința de a descoperi adevărul și de a elucida probleme complexe.", type: "I" },
+                    { text: "Nevoia profundă de a-mi exprima individualitatea și de a crea frumosul.", type: "A" },
+                    { text: "Bucuria de a ști că efortul meu face o diferență reală în viața oamenilor.", type: "S" },
+                    { text: "Recompensele financiare, statutul, recunoașterea și avansarea rapidă.", type: "E" },
+                    { text: "Dorința de a finaliza sarcinile corect, la timp și conform celor mai înalte standarde.", type: "C" }
+                ]
+            },
+            {
+                text: "Dacă ai câștiga un premiu important, pentru ce ar fi?",
+                options: [
+                    { text: "Invenția unei noi mașinării sau câștigarea unei competiții tehnice/sportive.", type: "R" },
+                    { text: "Publicarea unei lucrări de cercetare revoluționare în domeniul științei.", type: "I" },
+                    { text: "Câștigarea unui premiu internațional pentru regie, literatură sau design.", type: "A" },
+                    { text: "Titlul de „Omul Anului” pentru contribuții excepționale aduse comunității.", type: "S" },
+                    { text: "Premiul pentru „Cel mai bun Antreprenor” sau „Liderul de Business al Anului”.", type: "E" },
+                    { text: "O distincție pentru excelență în administrație, audit sau managementul calității.", type: "C" }
+                ]
+            },
+            {
+                text: "Care crezi că este principala ta provocare sau cel mai mare defect?",
+                options: [
+                    { text: "Pot fi uneori prea direct sau neîndemânatic în situații foarte emoționale.", type: "R" },
+                    { text: "Mă pierd în detalii teoretice și uneori uit să aplic soluțiile în viața reală.", type: "I" },
+                    { text: "Sunt dezorganizat uneori și îmi este greu să respect o rutină fixă.", type: "A" },
+                    { text: "Iau prea des problemele altora asupra mea și mă implic prea emoțional.", type: "S" },
+                    { text: "Pot părea uneori prea competitiv, autoritar sau concentrat doar pe succes.", type: "E" },
+                    { text: "Mă stresez foarte tare când planurile se schimbă brusc sau regulile se încalcă.", type: "C" }
+                ]
+            },
+            {
+                text: "Cum preferi să primești instrucțiuni pentru o sarcină nouă?",
+                options: [
+                    { text: "Prin demonstrație practică: arată-mi cum se face fizic și lasă-mă să încerc.", type: "R" },
+                    { text: "Oferă-mi documentația și datele pentru a analiza și înțelege teoria din spate.", type: "I" },
+                    { text: "Dă-mi doar obiectivul final, lăsându-mi libertatea totală să aleg o metodă creativă.", type: "A" },
+                    { text: "Prin discuții interactive și sfaturi prietenoase din partea unui mentor.", type: "S" },
+                    { text: "Îmi place să primesc doar targetul (obiectivul); eu voi gândi strategia de execuție.", type: "E" },
+                    { text: "Printr-un manual de proceduri clar, detaliat, pas cu pas, cu reguli bine definite.", type: "C" }
+                ]
+            },
+            {
+                text: "Dacă ai călători într-o altă țară europeană, ce puncte de interes ai vizita prima dată?",
+                options: [
+                    { text: "Marile uzine auto/tehnologice sau realizări inginerești (baraje, poduri suspendate).", type: "R" },
+                    { text: "Muzeele de știință, observatoarele astronomice sau mari institute de istorie.", type: "I" },
+                    { text: "Galeriile de artă faimoase, arhitectura istorică sau concertele / teatrele live.", type: "A" },
+                    { text: "Comunitățile locale autentice, târgurile sau locurile unde mă pot împrieteni cu localnicii.", type: "S" },
+                    { text: "Centrele financiare majore, districtele de afaceri și locațiile exclusiviste.", type: "E" },
+                    { text: "Arhivele naționale, clădirile guvernamentale clasice sau centrele de planificare urbană.", type: "C" }
+                ]
+            },
+            {
+                text: "Ce fel de jocuri preferi în timpul liber?",
+                options: [
+                    { text: "Jocuri de construcție/asamblare, simulatoare tehnice sau sporturi fizice.", type: "R" },
+                    { text: "Jocuri de strategie complexă, puzzle-uri logice sau șah.", type: "I" },
+                    { text: "Jocuri de desen (Pictionary), jocuri de rol (RPG) sau mimă.", type: "A" },
+                    { text: "Jocuri de petrecere (party games) unde scopul e interacțiunea, nu competiția.", type: "S" },
+                    { text: "Jocuri de negociere, monopol, afaceri și management de resurse.", type: "E" },
+                    { text: "Jocuri cu reguli stricte, structuri matematice și punctaje foarte clare.", type: "C" }
+                ]
+            }
+        ];
+
+        // Interpretări pe baza profilului RIASEC
+        const profileData = {
+            "R": {
+                title: "Practic / Tehnic (Realistic)",
+                descM: "Ești un tânăr orientat spre acțiune, care preferă să lucreze cu mâinile, instrumente și tehnologie. Ai o minte practică și îți place să vezi rezultate concrete.",
+                descF: "Ești o tânără orientată spre acțiune, care preferă să lucreze cu mâinile, instrumente și tehnologie. Ai o minte practică și îți place să vezi rezultate concrete.",
+                careers: "Inginerie, Arhitectură, IT & Hardware, Mecatronică, Silvicultură.",
+                euro: "Uniunea Europeană investește masiv în tehnologii verzi și infrastructură digitală. Competențele tale practice sunt foarte căutate pe piața muncii din Europa, mai ales în Germania, Țările de Jos și țările nordice."
+            },
+            "I": {
+                title: "Investigativ / Analitic",
+                descM: "Ești un tânăr curios, cu o gândire logică și analitică. Ești atras de știință, cercetare și înțelegerea modului în care funcționează lumea.",
+                descF: "Ești o tânără curioasă, cu o gândire logică și analitică. Ești atrasă de știință, cercetare și înțelegerea modului în care funcționează lumea.",
+                careers: "Cercetare Științifică, Medicină, Analiză de Date, Programare Software, Astronomie.",
+                euro: "Europa sprijină inovația prin programe precum Horizon Europe. Există oportunități masive de cercetare în domeniul medical, inteligenței artificiale și schimbărilor climatice la nivel paneuropean."
+            },
+            "A": {
+                title: "Artistic / Creativ",
+                descM: "Ești un tânăr cu o imaginație bogată, care se exprimă prin artă, design sau scriere. Nu îți plac regulile stricte și preferi originalitatea.",
+                descF: "Ești o tânără cu o imaginație bogată, care se exprimă prin artă, design sau scriere. Nu îți plac regulile stricte și preferi originalitatea.",
+                careers: "Design Grafic, Arhitectură de interior, Jurnalism, Actorie, Creație de jocuri video.",
+                euro: "Industriile creative sunt un motor de creștere în Europa (ex: hub-uri în Berlin, Paris, Barcelona). Ai oportunități de a accesa granturi culturale europene pentru a-ți transforma ideile în realitate."
+            },
+            "S": {
+                title: "Social / Empatic",
+                descM: "Ești un tânăr comunicativ, căruia îi pasă profund de binele celorlalți. Îți place să ajuți, să tratezi, să vindeci sau să îi educi pe cei din jur.",
+                descF: "Ești o tânără comunicativă, căreia îi pasă profund de binele celorlalți. Îți place să ajuți, să tratezi, să vindeci sau să îi educi pe cei din jur.",
+                careers: "Psihologie, Educație / Învățământ, Asistență Medicală, Resurse Umane, Asistență Socială.",
+                euro: "Politica socială europeană are nevoie constantă de specialiști. Sistemele de sănătate și educație din Europa oferă o mobilitate ridicată, permițându-ți să lucrezi în aproape orice stat membru cu o calificare recunoscută."
+            },
+            "E": {
+                title: "Întreprinzător / Lider",
+                descM: "Ești un tânăr ambițios, orientat spre obiective și afaceri. Ai darul de a-i convinge pe ceilalți și îți place să îți asumi riscuri calculate și roluri de conducere.",
+                descF: "Ești o tânără ambițioasă, orientată spre obiective și afaceri. Ai darul de a-i convinge pe ceilalți și îți place să îți asumi riscuri calculate și roluri de conducere.",
+                careers: "Management, Antreprenoriat, Drept, Relații Publice, Marketing, Vânzări.",
+                euro: "Piața Unică Europeană îți oferă un teren de joacă de peste 400 de milioane de consumatori. Cunoașterea limbilor străine și abilitățile tale de lider te pot propulsa în poziții de management la nivel internațional."
+            },
+            "C": {
+                title: "Convențional / Organizat",
+                descM: "Ești un tânăr ordonat, atent la detalii și eficient. Îți place mediul de lucru structurat, unde așteptările sunt clare și procesele sunt bine definite.",
+                descF: "Ești o tânără ordonată, atentă la detalii și eficientă. Îți place mediul de lucru structurat, unde așteptările sunt clare și procesele sunt bine definite.",
+                careers: "Contabilitate, Bănci/Finanțe, Administrație Publică, Logistică, IT (Baze de date).",
+                euro: "Instituțiile europene (Bruxelles, Strasbourg, Frankfurt) și marile corporații caută constant experți în reglementări, finanțe și administrare capabili să mențină stabilitatea și ordinea instituțională."
+            }
+        };
+
+        const MascotMale = () => (
+            <svg viewBox="0 0 100 100" className="w-24 h-24 mx-auto drop-shadow-lg">
+                <circle cx="50" cy="50" r="48" fill="#DBEAFE" />
+                <path d="M20 90 Q 50 60 80 90" fill="#3B82F6" />
+                <circle cx="50" cy="40" r="18" fill="#FCD34D" />
+                <path d="M36 32 Q 50 20 64 32" fill="#4B5563" />
+                <circle cx="43" cy="38" r="2" fill="#1F2937" />
+                <circle cx="57" cy="38" r="2" fill="#1F2937" />
+                <path d="M46 45 Q 50 50 54 45" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+        );
+
+        const MascotFemale = () => (
+            <svg viewBox="0 0 100 100" className="w-24 h-24 mx-auto drop-shadow-lg">
+                <circle cx="50" cy="50" r="48" fill="#FCE7F3" />
+                <path d="M20 90 Q 50 60 80 90" fill="#EC4899" />
+                <path d="M30 40 Q 35 20 50 20 Q 65 20 70 40 Q 80 60 70 70 Q 50 50 30 70 Q 20 60 30 40" fill="#B45309" />
+                <circle cx="50" cy="40" r="16" fill="#FDE68A" />
+                <circle cx="44" cy="38" r="2" fill="#1F2937" />
+                <circle cx="56" cy="38" r="2" fill="#1F2937" />
+                <path d="M46 45 Q 50 50 54 45" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+        );
+
+        function App() {
+            const [view, setView] = useState('home'); // home, login, quiz, result, admin_login, admin_dash, admin_detail
+            const [student, setStudent] = useState({ name: '', gender: 'M' });
+            const [currentQ, setCurrentQ] = useState(0);
+            const [answers, setAnswers] = useState([]);
+            const [testResult, setTestResult] = useState(null);
+            
+            // Admin states
+            const [adminName, setAdminName] = useState('');
+            const [adminPass, setAdminPass] = useState('');
+            const [adminError, setAdminError] = useState('');
+            const [selectedStudent, setSelectedStudent] = useState(null);
+
+            const resultRef = useRef(null);
+            const dashRef = useRef(null);
+            const detailRef = useRef(null);
+
+            // Shuffling options purely for display so it's not always R, I, A, S, E, C order
+            const [shuffledQuestions, setShuffledQuestions] = useState([]);
+
+            useEffect(() => {
+                const qs = questions.map(q => ({
+                    ...q,
+                    options: [...q.options].sort(() => Math.random() - 0.5)
+                }));
+                setShuffledQuestions(qs);
+            }, []);
+
+            const handleStudentLogin = (e) => {
+                e.preventDefault();
+                if(student.name.trim().length > 2) {
+                    setAnswers([]);
+                    setCurrentQ(0);
+                    setView('quiz');
+                } else {
+                    alert("Introdu un nume valid!");
+                }
+            };
+
+            const selectAnswer = (type) => {
+                const newAnswers = [...answers, type];
+                if (currentQ < shuffledQuestions.length - 1) {
+                    setAnswers(newAnswers);
+                    setCurrentQ(currentQ + 1);
+                } else {
+                    // Calculare rezultat
+                    setAnswers(newAnswers);
+                    finishTest(newAnswers);
+                }
+            };
+
+            const finishTest = (finalAnswers) => {
+                const counts = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+                finalAnswers.forEach(ans => counts[ans]++);
+                
+                // Găsire cel mai mare scor
+                let topType = 'R';
+                let maxVal = -1;
+                for (let type in counts) {
+                    if (counts[type] > maxVal) {
+                        maxVal = counts[type];
+                        topType = type;
+                    }
+                }
+
+                const resultObj = {
+                    id: Date.now(),
+                    date: new Date().toLocaleString('ro-RO'),
+                    name: student.name,
+                    gender: student.gender,
+                    topType: topType,
+                    scores: counts,
+                    answers: finalAnswers
+                };
+
+                setTestResult(resultObj);
+                
+                // Salvare in localStorage
+                let db = JSON.parse(localStorage.getItem('career_tests') || '[]');
+                db.push(resultObj);
+                localStorage.setItem('career_tests', JSON.stringify(db));
+
+                setView('result');
+            };
+
+            const handleAdminLogin = (e) => {
+                e.preventDefault();
+                if (!adminName) return;
+                
+                const expectedPass = adminName.toLowerCase().split('').reverse().join('');
+                if (adminPass === expectedPass) {
+                    setAdminError('');
+                    setView('admin_dash');
+                } else {
+                    setAdminError('Parola incorectă! Indiciu: parola este numele tău scris invers, cu litere mici.');
+                }
+            };
+
+            const getAllResults = () => {
+                return JSON.parse(localStorage.getItem('career_tests') || '[]');
+            };
+
+            const exportPDF = (elementRef, filename) => {
+                if(!window.html2pdf) { alert("Modulul PDF se încarcă..."); return; }
+                const opt = {
+                    margin: 10,
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                window.html2pdf().set(opt).from(elementRef.current).save();
+            };
+
+            const exportJPG = (elementRef, filename) => {
+                if(!window.html2canvas) { alert("Modulul JPG se încarcă..."); return; }
+                window.html2canvas(elementRef.current, { scale: 2 }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = filename;
+                    link.href = canvas.toDataURL('image/jpeg', 0.9);
+                    link.click();
+                });
+            };
+
+            const renderInterpretation = (res, asAdmin = false) => {
+                const data = profileData[res.topType];
+                const isMale = res.gender === 'M';
+                
+                return (
+                    <div ref={asAdmin ? detailRef : resultRef} className={`bg-white rounded-3xl p-6 ${asAdmin ? '' : 'shadow-2xl'} border border-slate-100 relative`}>
+                        <div className="text-center mb-6 border-b border-slate-100 pb-6">
+                            {isMale ? <MascotMale /> : <MascotFemale />}
+                            <h2 className="text-2xl font-bold text-slate-800 mt-4">Rezultat: {data.title}</h2>
+                            <p className="text-slate-500 font-medium">Elev: <span className="text-indigo-600 font-bold">{res.name}</span></p>
+                            <p className="text-xs text-slate-400 mt-1">{res.date}</p>
+                        </div>
+
+                        <div className="space-y-5 text-sm text-slate-700 leading-relaxed">
+                            <div className="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                                <h3 className="font-bold text-indigo-800 mb-2"><i className="fa-solid fa-user-astronaut mr-2"></i>Profilul tău</h3>
+                                <p>{isMale ? data.descM : data.descF}</p>
+                            </div>
+
+                            <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                                <h3 className="font-bold text-emerald-800 mb-2"><i className="fa-solid fa-briefcase mr-2"></i>Sugestii de Carieră</h3>
+                                <p className="font-semibold">{data.careers}</p>
+                            </div>
+
+                            <div className="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                                <h3 className="font-bold text-amber-800 mb-2"><i className="fa-solid fa-earth-europe mr-2"></i>Context European</h3>
+                                <p>{data.euro}</p>
+                            </div>
+                        </div>
+
+                        {asAdmin && (
+                            <div className="mt-8 pt-6 border-t border-slate-100">
+                                <h3 className="font-bold text-slate-800 mb-4">Detaliu Punctaj RIASEC:</h3>
+                                <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                                    <div className="bg-slate-50 p-2 rounded">R: {res.scores.R}</div>
+                                    <div className="bg-slate-50 p-2 rounded">I: {res.scores.I}</div>
+                                    <div className="bg-slate-50 p-2 rounded">A: {res.scores.A}</div>
+                                    <div className="bg-slate-50 p-2 rounded">S: {res.scores.S}</div>
+                                    <div className="bg-slate-50 p-2 rounded">E: {res.scores.E}</div>
+                                    <div className="bg-slate-50 p-2 rounded">C: {res.scores.C}</div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            // --- RENDER VIEWS ---
+
+            if (view === 'home') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="bg-white rounded-3xl shadow-xl p-8 max-w-md w-full text-center border border-slate-100">
+                            <div className="w-20 h-20 bg-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-indigo-200">
+                                <i className="fa-solid fa-compass text-3xl text-white"></i>
+                            </div>
+                            <h1 className="text-2xl font-bold text-slate-800 mb-2">Test de Carieră</h1>
+                            <p className="text-slate-500 mb-8 text-sm">Descoperă-ți profilul profesional și oportunitățile din Europa.</p>
+                            
+                            <div className="space-y-4">
+                                <button onClick={() => setView('login')} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-200 transition-all flex justify-center items-center">
+                                    <i className="fa-solid fa-user-graduate mr-2"></i> Elev (Începe Testul)
+                                </button>
+                                <button onClick={() => {setView('admin_login'); setAdminError(''); setAdminPass('');}} className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-4 rounded-2xl transition-all flex justify-center items-center">
+                                    <i className="fa-solid fa-chalkboard-user mr-2"></i> Profesor Diriginte
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (view === 'login') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <form onSubmit={handleStudentLogin} className="bg-white rounded-3xl shadow-xl p-8 max-w-md w-full border border-slate-100">
+                            <button type="button" onClick={() => setView('home')} className="text-slate-400 hover:text-indigo-600 mb-4 transition-colors">
+                                <i className="fa-solid fa-arrow-left mr-2"></i>Înapoi
+                            </button>
+                            <h2 className="text-2xl font-bold text-slate-800 mb-6 text-center">Date Personale</h2>
+                            
+                            <div className="space-y-5">
+                                <div>
+                                    <label className="block text-sm font-semibold text-slate-600 mb-2">Nume și Prenume</label>
+                                    <div className="relative">
+                                        <i className="fa-solid fa-user absolute left-4 top-4 text-slate-400"></i>
+                                        <input 
+                                            required minLength="3"
+                                            type="text" 
+                                            value={student.name}
+                                            onChange={e => setStudent({...student, name: e.target.value})}
+                                            className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                                            placeholder="ex: Popescu Maria"
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-semibold text-slate-600 mb-2">Genul</label>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div 
+                                            onClick={() => setStudent({...student, gender: 'F'})}
+                                            className={`cursor-pointer p-4 rounded-xl border-2 text-center transition-all ${student.gender === 'F' ? 'border-pink-500 bg-pink-50 text-pink-700' : 'border-slate-100 hover:border-slate-200 text-slate-500'}`}
+                                        >
+                                            <i className="fa-solid fa-person-dress text-2xl mb-1"></i><br/>
+                                            <span className="font-semibold text-sm">Feminin</span>
+                                        </div>
+                                        <div 
+                                            onClick={() => setStudent({...student, gender: 'M'})}
+                                            className={`cursor-pointer p-4 rounded-xl border-2 text-center transition-all ${student.gender === 'M' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-100 hover:border-slate-200 text-slate-500'}`}
+                                        >
+                                            <i className="fa-solid fa-person text-2xl mb-1"></i><br/>
+                                            <span className="font-semibold text-sm">Masculin</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" className="w-full mt-8 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-200 transition-all">
+                                Începe Testul <i className="fa-solid fa-play ml-2 text-sm"></i>
+                            </button>
+                        </form>
+                    </div>
+                );
+            }
+
+            if (view === 'quiz') {
+                const question = shuffledQuestions[currentQ];
+                const progress = ((currentQ + 1) / shuffledQuestions.length) * 100;
+
+                return (
+                    <div className="min-h-screen bg-indigo-600 flex flex-col p-4 md:p-8">
+                        <div className="max-w-xl w-full mx-auto flex-grow flex flex-col">
+                            {/* Header / Progress */}
+                            <div className="mb-8 mt-4 text-white">
+                                <div className="flex justify-between items-center mb-2">
+                                    <span className="font-bold text-indigo-200 text-sm">Întrebarea {currentQ + 1} din {shuffledQuestions.length}</span>
+                                    <span className="font-bold text-white bg-indigo-500 px-3 py-1 rounded-full text-xs">{Math.round(progress)}%</span>
+                                </div>
+                                <div className="w-full bg-indigo-800 h-2 rounded-full overflow-hidden">
+                                    <div className="bg-green-400 h-2 transition-all duration-300 ease-out" style={{width: `${progress}%`}}></div>
+                                </div>
+                            </div>
+
+                            {/* Question Card */}
+                            <div className="bg-white rounded-3xl shadow-2xl p-6 md:p-8 flex-grow flex flex-col">
+                                <h3 className="text-xl md:text-2xl font-bold text-slate-800 mb-6 leading-tight">
+                                    {question.text}
+                                </h3>
+                                
+                                <div className="space-y-3 mt-auto hide-scrollbar overflow-y-auto">
+                                    {question.options.map((opt, i) => (
+                                        <button 
+                                            key={i}
+                                            onClick={() => selectAnswer(opt.type)}
+                                            className="w-full text-left p-4 rounded-2xl border-2 border-slate-100 hover:border-indigo-500 hover:bg-indigo-50 text-slate-600 hover:text-indigo-800 font-medium transition-all active:scale-[0.98]"
+                                        >
+                                            {opt.text}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (view === 'result') {
+                return (
+                    <div className="min-h-screen p-4 py-8 flex items-center justify-center">
+                        <div className="max-w-md w-full">
+                            {renderInterpretation(testResult, false)}
+                            
+                            <div className="mt-6 space-y-3">
+                                <button onClick={() => exportPDF(resultRef, `Cariera_${testResult.name}.pdf`)} className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 rounded-xl shadow-lg flex justify-center items-center transition-all">
+                                    <i className="fa-solid fa-file-pdf mr-2 text-red-400"></i> Descarcă PDF
+                                </button>
+                                <button onClick={() => exportJPG(resultRef, `Cariera_${testResult.name}.jpg`)} className="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3.5 rounded-xl flex justify-center items-center transition-all">
+                                    <i className="fa-solid fa-image mr-2 text-indigo-600"></i> Salvează Poză (JPG)
+                                </button>
+                                <button onClick={() => {setView('home'); setStudent({name:'', gender:'M'});}} className="w-full mt-4 text-slate-500 hover:text-indigo-600 font-semibold py-2">
+                                    Întoarce-te la Meniu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (view === 'admin_login') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <form onSubmit={handleAdminLogin} className="bg-white rounded-3xl shadow-xl p-8 max-w-sm w-full border border-slate-100">
+                            <button type="button" onClick={() => setView('home')} className="text-slate-400 hover:text-indigo-600 mb-6 transition-colors">
+                                <i className="fa-solid fa-arrow-left mr-2"></i>Înapoi
+                            </button>
+                            <div className="text-center mb-6">
+                                <i className="fa-solid fa-shield-halved text-4xl text-indigo-600 mb-3"></i>
+                                <h2 className="text-xl font-bold text-slate-800">Autentificare Diriginte</h2>
+                            </div>
+
+                            {adminError && (
+                                <div className="bg-red-50 text-red-600 p-3 rounded-lg text-xs mb-4 text-center font-medium border border-red-100">
+                                    {adminError}
+                                </div>
+                            )}
+
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-semibold text-slate-600 mb-1">Nume Profesor</label>
+                                    <input type="text" value={adminName} onChange={e => setAdminName(e.target.value)} required className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" placeholder="Nume" />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-semibold text-slate-600 mb-1">Parola</label>
+                                    <input type="password" value={adminPass} onChange={e => setAdminPass(e.target.value)} required className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" placeholder="Introdu parola" />
+                                </div>
+                            </div>
+                            
+                            <button type="submit" className="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all">
+                                Conectare
+                            </button>
+                        </form>
+                    </div>
+                );
+            }
+
+            if (view === 'admin_dash') {
+                const results = getAllResults();
+                return (
+                    <div className="min-h-screen p-4 md:p-8">
+                        <div className="max-w-5xl mx-auto">
+                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                                <div>
+                                    <h1 className="text-2xl font-bold text-slate-800">Tablou de bord - Clasa ta</h1>
+                                    <p className="text-slate-500 text-sm mt-1">Bun venit, Prof. {adminName}</p>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    <button onClick={() => exportPDF(dashRef, 'Rezultate_Clasa_Cariera.pdf')} className="bg-slate-800 text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-slate-900 transition-all">
+                                        <i className="fa-solid fa-file-pdf mr-2"></i> Export PDF Clasă
+                                    </button>
+                                    <button onClick={() => exportJPG(dashRef, 'Rezultate_Clasa.jpg')} className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-indigo-700 transition-all">
+                                        <i className="fa-solid fa-image mr-2"></i> Export JPG
+                                    </button>
+                                    <button onClick={() => setView('home')} className="bg-slate-200 text-slate-700 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-slate-300 transition-all">
+                                        Ieșire
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div ref={dashRef} className="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+                                <h2 className="text-center font-bold text-xl my-4 text-slate-800 hidden print:block" style={{display:'none'}}>Rezultate Test Carieră Europeană</h2>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse min-w-[600px]">
+                                        <thead>
+                                            <tr className="bg-slate-50 border-b border-slate-200">
+                                                <th className="p-4 text-slate-500 font-bold text-xs uppercase tracking-wider">Elev</th>
+                                                <th className="p-4 text-slate-500 font-bold text-xs uppercase tracking-wider">Gen</th>
+                                                <th className="p-4 text-slate-500 font-bold text-xs uppercase tracking-wider">Profil (RIASEC)</th>
+                                                <th className="p-4 text-slate-500 font-bold text-xs uppercase tracking-wider">Data / Ora</th>
+                                                <th className="p-4 text-slate-500 font-bold text-xs uppercase tracking-wider text-right">Acțiuni</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {results.length === 0 ? (
+                                                <tr><td colSpan="5" className="p-8 text-center text-slate-400">Niciun elev nu a finalizat testul încă.</td></tr>
+                                            ) : (
+                                                results.map((res, idx) => (
+                                                    <tr key={idx} className="border-b last:border-0 hover:bg-slate-50 transition-colors">
+                                                        <td className="p-4 font-semibold text-slate-800">{res.name}</td>
+                                                        <td className="p-4 text-slate-500">{res.gender}</td>
+                                                        <td className="p-4">
+                                                            <span className="bg-indigo-100 text-indigo-800 px-2 py-1 rounded font-bold text-xs">
+                                                                {res.topType} - {profileData[res.topType].title.split(' ')[0]}
+                                                            </span>
+                                                        </td>
+                                                        <td className="p-4 text-slate-500 text-sm">{res.date}</td>
+                                                        <td className="p-4 text-right">
+                                                            <button 
+                                                                onClick={() => { setSelectedStudent(res); setView('admin_detail'); }}
+                                                                className="text-indigo-600 hover:text-indigo-800 font-semibold text-sm"
+                                                            >
+                                                                Vezi Detalii <i className="fa-solid fa-chevron-right ml-1"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (view === 'admin_detail' && selectedStudent) {
+                return (
+                    <div className="min-h-screen p-4 py-8 flex items-center justify-center bg-slate-100">
+                        <div className="max-w-xl w-full">
+                            <button onClick={() => setView('admin_dash')} className="text-slate-500 hover:text-indigo-600 mb-4 transition-colors font-semibold">
+                                <i className="fa-solid fa-arrow-left mr-2"></i>Înapoi la Tabel
+                            </button>
+                            
+                            {renderInterpretation(selectedStudent, true)}
+
+                            <div className="mt-6 flex flex-col md:flex-row gap-3">
+                                <button onClick={() => exportPDF(detailRef, `Elev_${selectedStudent.name}.pdf`)} className="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all flex justify-center items-center">
+                                    <i className="fa-solid fa-file-pdf mr-2"></i> PDF Elev
+                                </button>
+                                <button onClick={() => exportJPG(detailRef, `Elev_${selectedStudent.name}.jpg`)} className="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3.5 rounded-xl shadow transition-all flex justify-center items-center">
+                                    <i className="fa-solid fa-image mr-2"></i> JPG Elev
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return null;
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
